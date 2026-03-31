@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Həndəsi Məsələlər | GeoSolve</title>
+  <link rel="shortcut icon" href="geo.png" type="image/x-icon">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --surface: #111827;
+      --card: #161d2e;
+      --border: #1e2d45;
+      --accent: #00d4aa;
+      --accent2: #ff6b35;
+      --accent3: #a78bfa;
+      --text: #e8edf5;
+      --muted: #6b7a99;
+      --gold: #f4c542;
+      --radius: 16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── GRID BACKGROUND ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,170,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,170,.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── GLOW ORBS ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: .35;
+    }
+    .orb-1 { width: 500px; height: 500px; top: -150px; left: -150px; background: #00d4aa33; }
+    .orb-2 { width: 400px; height: 400px; bottom: -100px; right: -100px; background: #ff6b3533; }
+    .orb-3 { width: 300px; height: 300px; top: 50%; left: 50%; transform: translate(-50%,-50%); background: #a78bfa22; }
+
+    /* ── HEADER ── */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 3rem 0 2rem;
+      text-align: center;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      background: linear-gradient(135deg, #00d4aa22, #a78bfa22);
+      border: 1px solid var(--accent);
+      border-radius: 50px;
+      padding: .4rem 1.2rem;
+      font-size: .75rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--accent);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      animation: fadeDown .6s ease both;
+    }
+
+    .logo-badge svg { width: 14px; height: 14px; }
+
+    h1.hero-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      line-height: 1.1;
+      background: linear-gradient(135deg, #e8edf5 30%, #00d4aa 70%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeDown .7s ease .1s both;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-top: .8rem;
+      font-weight: 400;
+      animation: fadeDown .7s ease .2s both;
+    }
+
+    /* ── SELECTOR TABS ── */
+    .problem-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      justify-content: center;
+      margin: 2.5rem 0 2rem;
+      position: relative;
+      z-index: 10;
+      animation: fadeUp .6s ease .3s both;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: .45rem 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: .8rem;
+      cursor: pointer;
+      transition: all .25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tab-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #00d4aa, #a78bfa);
+      opacity: 0;
+      transition: opacity .25s;
+    }
+
+    .tab-btn span { position: relative; z-index: 1; }
+
+    .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tab-btn:hover::before { opacity: .12; }
+
+    .tab-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: linear-gradient(135deg, #00d4aa18, #a78bfa10);
+    }
+    .tab-btn.active::before { opacity: .15; }
+
+    /* ── MAIN CARD ── */
+    .main-wrapper {
+      position: relative;
+      z-index: 10;
+      padding-bottom: 4rem;
+    }
+
+    .solver-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px #00000066;
+      animation: fadeUp .7s ease .4s both;
+    }
+
+    /* ── CARD HEADER ── */
+    .card-header-custom {
+      padding: 2rem 2.5rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5rem;
+      background: linear-gradient(135deg, #161d2e, #1a2236);
+      position: relative;
+    }
+
+    .problem-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #00d4aa22, #a78bfa22);
+      border: 1px solid var(--accent);
+      position: relative;
+    }
+
+    .problem-num {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent2);
+      color: #fff;
+      font-size: .65rem;
+      font-family: 'DM Mono', monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .card-title-group h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .card-title-group p {
+      color: var(--muted);
+      font-size: .875rem;
+      margin-top: .4rem;
+      font-weight: 400;
+    }
+
+    .difficulty-badge {
+      margin-left: auto;
+      flex-shrink: 0;
+      padding: .3rem .8rem;
+      border-radius: 20px;
+      font-size: .7rem;
+      font-family: 'DM Mono', monospace;
+      font-weight: 500;
+      letter-spacing: .05em;
+    }
+    .diff-easy { background: #00d4aa22; color: var(--accent); border: 1px solid var(--accent); }
+    .diff-medium { background: #f4c54222; color: var(--gold); border: 1px solid var(--gold); }
+    .diff-hard { background: #ff6b3522; color: var(--accent2); border: 1px solid var(--accent2); }
+
+    /* ── CARD BODY ── */
+    .card-body-custom {
+      padding: 2rem 2.5rem;
+    }
+
+    /* ── FORMULA BOX ── */
+    .formula-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 1.8rem;
+      font-family: 'DM Mono', monospace;
+      font-size: .9rem;
+      color: var(--accent3);
+      line-height: 1.8;
+    }
+
+    .formula-box strong {
+      color: var(--accent);
+      font-size: .75rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: .5rem;
+    }
+
+    /* ── CANVAS AREA ── */
+    .canvas-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.8rem;
+    }
+
+    canvas {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: block;
+      max-width: 100%;
+    }
+
+    /* ── INPUT GRID ── */
+    .inputs-grid {
+      display: grid;
+      gap: 1.2rem;
+      margin-bottom: 1.8rem;
+    }
+    .inputs-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .inputs-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .field-group label {
+      display: block;
+      font-size: .75rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--muted);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: .5rem;
+    }
+
+    .field-group label span {
+      color: var(--accent3);
+      font-style: italic;
+      font-size: .85em;
+    }
+
+    .field-group input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: .7rem 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: .95rem;
+      transition: all .25s;
+      outline: none;
+    }
+
+    .field-group input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #00d4aa18;
+    }
+
+    .field-group input::placeholder { color: var(--border); }
+
+    /* ── BUTTON ── */
+    .solve-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #00d4aa, #00b894);
+      border: none;
+      border-radius: 12px;
+      color: #0b0f1a;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: .9rem;
+      cursor: pointer;
+      letter-spacing: .05em;
+      transition: all .3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .solve-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #ffffff22, transparent);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+
+    .solve-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px #00d4aa44; }
+    .solve-btn:hover::after { opacity: 1; }
+    .solve-btn:active { transform: translateY(0); }
+
+    /* ── RESULT BOX ── */
+    .result-box {
+      margin-top: 1.5rem;
+      border-radius: 14px;
+      overflow: hidden;
+      display: none;
+      animation: popIn .4s cubic-bezier(.34,1.56,.64,1) both;
+    }
+
+    .result-box.show { display: block; }
+
+    .result-header {
+      background: linear-gradient(135deg, #00d4aa, #00b894);
+      padding: .8rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-family: 'DM Mono', monospace;
+      font-size: .8rem;
+      font-weight: 600;
+      color: #0b0f1a;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .result-body {
+      background: #00d4aa0f;
+      border: 1px solid #00d4aa33;
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      padding: 1.5rem;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: .6rem 0;
+      border-bottom: 1px solid #00d4aa18;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .result-row:last-child { border-bottom: none; }
+
+    .result-label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+
+    .result-value {
+      color: var(--accent);
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    .result-value.big {
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #00d4aa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .error-box {
+      margin-top: 1.5rem;
+      background: #ff6b3512;
+      border: 1px solid #ff6b3544;
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      color: var(--accent2);
+      font-family: 'DM Mono', monospace;
+      font-size: .875rem;
+      display: none;
+      animation: popIn .3s ease both;
+    }
+    .error-box.show { display: block; }
+
+    /* ── STEPS ── */
+    .steps-section {
+      margin-top: 1rem;
+    }
+    .steps-title {
+      font-size: .75rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: .8rem;
+    }
+    .step-item {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: .7rem;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent3);
+      color: #0b0f1a;
+      font-size: .7rem;
+      font-family: 'DM Mono', monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+    .step-text {
+      color: var(--muted);
+      font-size: .875rem;
+      font-family: 'DM Mono', monospace;
+      line-height: 1.6;
+    }
+    .step-text strong { color: var(--text); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: .8rem;
+      font-family: 'DM Mono', monospace;
+      border-top: 1px solid var(--border);
+    }
+
+    footer span { color: var(--accent); }
+
+    /* ── PROGRESS BAR ── */
+    .progress-section {
+      position: relative;
+      z-index: 10;
+      margin-bottom: 2rem;
+      animation: fadeUp .6s ease .35s both;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'DM Mono', monospace;
+      font-size: .75rem;
+      color: var(--muted);
+      margin-bottom: .5rem;
+    }
+
+    .progress-bar-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00d4aa, #a78bfa);
+      border-radius: 50px;
+      transition: width .5s ease;
+      width: 0%;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.95); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 576px) {
+      .inputs-grid.cols-2,
+      .inputs-grid.cols-3 { grid-template-columns: 1fr; }
+      .card-header-custom { flex-wrap: wrap; }
+      .difficulty-badge { margin-left: 0; }
+      .card-body-custom { padding: 1.5rem; }
+    }
+
+    /* ── SCROLL HINT ── */
+    .scroll-hint {
+      display: none;
+      text-align: center;
+      color: var(--muted);
+      font-size: .75rem;
+      font-family: 'DM Mono', monospace;
+      margin-top: .5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="container">
+      <div class="logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 18 12 2 21 18"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        GeoSolve · Riyaziyyat
+      </div>
+      <h1 class="hero-title">Həndəsi Məsələlər</h1>
+      <p class="hero-sub">10 interaktiv həndəsə məsələsi · Real-time hesablamalar · Addım-addım izah</p>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <div class="container">
+    <div class="problem-tabs" id="tabContainer">
+      <!-- generated by JS -->
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-section">
+      <div class="progress-label">
+        <span>Məsələlər</span>
+        <span id="progressText">0 / 10 həll edilib</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-wrapper">
+    <div class="container">
+      <div class="solver-card" id="solverCard">
+        <!-- injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      Hazırladı: <span>GeoSolve</span> · Aprel 2025 · HTML + CSS + Bootstrap + JavaScript
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  // ═══════════════════════════════════════════════
+  //  PROBLEMS DEFINITION
+  // ═══════════════════════════════════════════════
+  const PROBLEMS = [
+    {
+      id: 1,
+      icon: '▭',
+      title: 'Düzbucaqlının Sahəsi və Perimetri',
+      desc: 'Uzunluq və eni daxil et, sahə və perimetri tap',
+      difficulty: 'easy',
+      formula: `S = a × b\nP = 2 × (a + b)`,
+      inputs: [
+        { id: 'a', label: 'Uzunluq (a)', unit: 'sm', placeholder: 'məs: 8' },
+        { id: 'b', label: 'En (b)', unit: 'sm', placeholder: 'məs: 5' }
+      ],
+      cols: 2,
+      solve(v) {
+        const a = parseFloat(v.a), b = parseFloat(v.b);
+        if (isNaN(a)||isNaN(b)||a<=0||b<=0) return null;
+        return {
+          results: [
+            { label: 'Sahə (S)', value: `${(a*b).toFixed(4)} sm²`, big: true },
+            { label: 'Perimetr (P)', value: `${(2*(a+b)).toFixed(4)} sm` }
+          ],
+          steps: [
+            { text: `<strong>Sahə:</strong> S = a × b = ${a} × ${b}` },
+            { text: `<strong>S = ${(a*b).toFixed(4)} sm²</strong>` },
+            { text: `<strong>Perimetr:</strong> P = 2 × (a + b) = 2 × (${a} + ${b})` },
+            { text: `<strong>P = ${(2*(a+b)).toFixed(4)} sm</strong>` }
+          ]
+        };
+      },
+      draw(canvas, v) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        const a=parseFloat(v.a)||5, b=parseFloat(v.b)||3;
+        const W=canvas.width, H=canvas.height;
+        const scale = Math.min((W-80)/a,(H-80)/b);
+        const rw=a*scale, rh=b*scale;
+        const ox=(W-rw)/2, oy=(H-rh)/2;
+        ctx.fillStyle='#00d4aa18';
+        ctx.strokeStyle='#00d4aa';
+        ctx.lineWidth=2;
+        ctx.beginPath();
+        ctx.roundRect(ox,oy,rw,rh,4);
+        ctx.fill(); ctx.stroke();
+        // labels
+        ctx.fillStyle='#00d4aa'; ctx.font='bold 13px DM Mono, monospace'; ctx.textAlign='center';
+        ctx.fillText(`a = ${a} sm`, W/2, oy-10);
+        ctx.save(); ctx.translate(ox-12,H/2); ctx.rotate(-Math.PI/2);
+        ctx.fillText(`b = ${b} sm`,0,0); ctx.restore();
+      }
+    },
+    {
+      id: 2,
+      icon: '△',
+      title: 'Üçbucağın Sahəsi (Heron)',
+      desc: 'Üç tərəfi bil, Heron düsturu ilə sahəni tap',
+      difficulty: 'medium',
+      formula: `s = (a + b + c) / 2\nS = √(s(s−a)(s−b)(s−c))`,
+      inputs: [
+        { id: 'a', label: 'Tərəf a', unit: 'sm', placeholder: '5' },
+        { id: 'b', label: 'Tərəf b', unit: 'sm', placeholder: '6' },
+        { id: 'c', label: 'Tərəf c', unit: 'sm', placeholder: '7' }
+      ],
+      cols: 3,
+      solve(v) {
+        const a=parseFloat(v.a), b=parseFloat(v.b), c=parseFloat(v.c);
+        if([a,b,c].some(x=>isNaN(x)||x<=0)) return null;
+        if(a+b<=c||a+c<=b||b+c<=a) return {error:'Bu ölçülər üçbucaq təşkil etmir!'};
+        const s=(a+b+c)/2;
+        const area=Math.sqrt(s*(s-a)*(s-b)*(s-c));
+        const P=a+b+c;
+        return {
+          results: [
+            { label: 'Yarımperimetr (s)', value: `${s.toFixed(4)} sm` },
+            { label: 'Perimetr (P)', value: `${P.toFixed(4)} sm` },
+            { label: 'Sahə (S)', value: `${area.toFixed(4)} sm²`, big: true }
+          ],
+          steps: [
+            { text: `<strong>s</strong> = (${a}+${b}+${c})/2 = <strong>${s.toFixed(3)}</strong>` },
+            { text: `<strong>S</strong> = √(${s.toFixed(2)}×${(s-a).toFixed(2)}×${(s-b).toFixed(2)}×${(s-c).toFixed(2)})` },
+            { text: `<strong>S = ${area.toFixed(4)} sm²</strong>` }
+          ]
+        };
+      },
+      draw(canvas, v) {
+        const ctx=canvas.getContext('2d');
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        const W=canvas.width, H=canvas.height;
+        const a=parseFloat(v.a)||5, b=parseFloat(v.b)||6, c=parseFloat(v.c)||7;
+        if(a+b<=c||a+c<=b||b+c<=a){ ctx.fillStyle='#ff6b35'; ctx.font='14px Syne,sans-serif'; ctx.textAlign='center'; ctx.fillText('Düzgün üçbucaq deyil',W/2,H/2); return; }
+        const scale=Math.min((W-80)/a,(H-80)*2/b);
+        const ax=-a*scale/2+W/2, ay=H*0.75;
+        const bx= a*scale/2+W/2, by=H*0.75;
+        const cosA=(a*a+b*b-c*c)/(2*a*b);
+        // place C
+        const cx=ax+b*scale*cosA;
+        const cy=ay-b*scale*Math.sqrt(1-cosA*cosA);
+        ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.lineTo(cx,cy); ctx.closePath();
+        ctx.fillStyle='#a78bfa18'; ctx.fill();
+        ctx.strokeStyle='#a78bfa'; ctx.lineWidth=2; ctx.stroke();
+        ctx.fillStyle='#a78bfa'; ctx.font='bold 12px DM Mono,monospace'; ctx.textAlign='center';
+        ctx.fillText('A',ax-12,ay+16);
+        ctx.fillText('B',bx+12,ay+16);
+        ctx.fillText('C',cx,cy-10);
+        ctx.fillStyle='#6b7a99'; ctx.font='11px DM Mono,monospace';
+        ctx.fillText(`a=${a}`,(bx+cx)/2+12,(by+cy)/2);
+        ctx.fillText(`b=${b}`,(ax+cx)/2-14,(ay+cy)/2);
+        ctx.fillText(`c=${c}`,(ax+bx)/2,(ay+by)/2+16);
+      }
+    },
+    {
+      id: 3,
+      icon: '○',
+      title: 'Dairənin Sahəsi və Uzunluğu',
+      desc: 'Radiusu daxil et, sahə və uzunluğu tap',
+      difficulty: 'easy',
+      formula: `S = π × r²\nL = 2 × π × r`,
+      inputs: [
+        { id: 'r', label: 'Radius (r)', unit: 'sm', placeholder: '5' }
+      ],
+      cols: 2,
+      solve(v) {
+        const r=parseFloat(v.r);
+        if(isNaN(r)||r<=0) return null;
+        const S=Math.PI*r*r, L=2*Math.PI*r;
+        return {
+          results: [
+            { label: 'Sahə (S)', value: `${S.toFixed(4)} sm²`, big: true },
+            { label: 'Uzunluq (L)', value: `${L.toFixed(4)} sm` },
+            { label: 'Diametr (d)', value: `${(2*r).toFixed(4)} sm` }
+          ],
+          steps: [
+            { text: `<strong>S</strong> = π × r² = 3.14159 × ${r}²` },
+            { text: `<strong>S = ${S.toFixed(4)} sm²</strong>` },
+            { text: `<strong>L</strong> = 2π × r = 2 × 3.14159 × ${r}` },
+            { text: `<strong>L = ${L.toFixed(4)} sm</strong>` }
+          ]
+        };
+      },
+      draw(canvas, v) {
+        const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height);
+        const W=canvas.width, H=canvas.height;
+        const r=parseFloat(v.r)||4;
+        const maxR=Math.min(W,H)/2-30;
+        const scale=maxR/r;
+        const cr=r*scale;
+        ctx.beginPath(); ctx.arc(W/2,H/2,cr,0,Math.PI*2);
+        ctx.fillStyle='#00d4aa12'; ctx.fill();
+        ctx.strokeStyle='#00d4aa'; ctx.lineWidth=2; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W/2,H/2); ctx.lineTo(W/2+cr,H/2);
+        ctx.strokeStyle='#f4c54288'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle='#f4c542'; ctx.font='bold 12px DM Mono,monospace'; ctx.textAlign='left';
+        ctx.fillText(`r = ${r}sm`, W/2+6, H/2-8);
+        ctx.fillStyle='#00d4aa'; ctx.beginPath(); ctx.arc(W/2,H/2,4,0,Math.PI*2); ctx.fill();
+      }
+    },
+    {
+      id: 4,
+      icon: '◇',
+      title: 'Rombun Sahəsi',
+      desc: 'Diaqonallarını bil, sahəni tap',
+      difficulty: 'easy',
+      formula: `S = (d₁ × d₂) / 2`,
+      inputs: [
+        { id: 'd1', label: 'Diaqonal d₁', unit: 'sm', placeholder: '6' },
+        { id: 'd2', label: 'Diaqonal d₂', unit: 'sm', placeholder: '4' }
+      ],
+      cols: 2,
+      solve(v) {
+        const d1=parseFloat(v.d1), d2=parseFloat(v.d2);
+        if(isNaN(d1)||isNaN(d2)||d1<=0||d2<=0) return null;
+        const S=(d1*d2)/2;
+        const side=Math.sqrt((d1/2)**2+(d2/2)**2);
+        return {
+          results: [
+            { label: 'Sahə (S)', value: `${S.toFixed(4)} sm²`, big: true },
+            { label: 'Tərəf uzunluğu', value: `${side.toFixed(4)} sm` },
+            { label: 'Perimetr', value: `${(4*side).toFixed(4)} sm` }
+          ],
+          steps: [
+            { text: `<strong>S</strong> = (d₁ × d₂) / 2 = (${d1} × ${d2}) / 2` },
+            { text: `<strong>S = ${S.toFixed(4)} sm²</strong>` },
+            { text: `Tərəf = √((d₁/2)² + (d₂/2)²) = √(${(d1/2).toFixed(2)}² + ${(d2/2).toFixed(2)}²)` },
+            { text: `Tərəf = <strong>${side.toFixed(4)} sm</strong>` }
+          ]
+        };
+      },
+      draw(canvas, v) {
+        const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height);
+        const W=canvas.width, H=canvas.height;
+        const d1=parseFloat(v.d1)||6, d2=parseFloat(v.d2)||4;
+        const scale=Math.min((W-60)/d1,(H-60)/d2);
+        const hw=d1*scale/2, hh=d2*scale/2;
+        const cx=W/2, cy=H/2;
+        ctx.beginPath();
+        ctx.moveTo(cx,cy-hh); ctx.lineTo(cx+hw,cy); ctx.lineTo(cx,cy+hh); ctx.lineTo(cx-hw,cy);
+        ctx.closePath();
+        ctx.fillStyle='#f4c54214'; ctx.fill();
+        ctx.strokeStyle='#f4c542'; ctx.lineWidth=2; ctx.stroke();
+        ctx.setLineDash([4,4]);
+        ctx.strokeStyle='#f4c54255'; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(cx-hw,cy); ctx.lineTo(cx+hw,cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx,cy-hh); ctx.lineTo(cx,cy+hh); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle='#f4c542'; ctx.font='11px DM Mono,monospace'; ctx.textAlign='center';
+        ctx.fillText(`d₁=${d1}`, cx+hw/2+10, cy-8);
+        ctx.fillText(`d₂=${d2}`, cx+10, cy-hh/2-5);
+      }
+    },
+    {
+      id: 5,
+      icon: '⬡',
+      title: 'Düzgün Altıbucağın Sahəsi',
+      desc: 'Tərəfini daxil et, altıbucağın sahəsini tap',
+      difficulty: 'medium',
+      formula: `S = (3√3 / 2) × a²`,
+      inputs: [
+        { id: 'a', label: 'Tərəf uzunluğu (a)', unit: 'sm', placeholder: '5' }
+      ],
+      cols: 2,
+      solve(v) {
+        const a=parseFloat(v.a);
+        if(isNaN(a)||a<=0) return null;
+        const S=(3*Math.sqrt(3)/2)*a*a;
+        const P=6*a;
+        const R=a, r=a*Math.sqrt(3)/2;
+        return {
+          results: [
+            { label: 'Sahə (S)', value: `${S.toFixed(4)} sm²`, big: true },
+            { label: 'Perimetr', value: `${P.toFixed(4)} sm` },
+            { label: 'Xarici dairə (R)', value: `${R.toFixed(4)} sm` },
+            { label: 'Daxili dairə (r)', value: `${r.toFixed(4)} sm` }
+          ],
+          steps: [
+            { text: `<strong>S</strong> = (3√3 / 2) × a² = (3 × 1.732 / 2) × ${a}²` },
+            { text: `<strong>S = ${S.toFixed(4)} sm²</strong>` }
+          ]
+        };
+      },
+      draw(canvas, v) {
+        const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height);
+        const W=canvas.width, H=canvas.height;
+        const a=parseFloat(v.a)||4;
+        const scale=Math.min(W,H)/2/a*0.75;
+        const R=a*scale;
+        ctx.beginPath();
+        for(let i=0;i<6;i++){
+          const angle=Math.PI/180*60*i-Math.PI/2;
+          const x=W/2+R*Math.cos(angle), y=H/2+R*Math.sin(angle);
+          i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+        }
+        ctx.closePath();
+        ctx.fillStyle='#a78bfa15'; ctx.fill();
+        ctx.strokeStyle='#a78bfa'; ctx.lineWidth=2; ctx.stroke();
+        // center dot
+        ctx.fillStyle='#a78bfa'; ctx.beginPath(); ctx.arc(W/2,H/2,3,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#a78bfa'; ctx.font='11px DM Mono,monospace'; ctx.textAlign='center';
+        const angle0=0; ctx.fillText(`a=${a}`, W/2+R*Math.cos(Math.PI/6)+10, H/2+R*Math.sin(Math.PI/6)/2);
+      }
+    },
+    {
+      id: 6,
+      icon: '⊿',
+      title: 'Pifaqor Teoremi',
+      desc: 'İki tərəfi bil, hipotenuzanı tap',
+      difficulty: 'easy',
+      formula: `c = √(a² + b²)`,
+      inputs: [
+        { id: 'a', label: 'Kathet a', unit: 'sm', placeholder: '3' },
+        { id: 'b', label: 'Kathet b', unit: 'sm', placeholder: '4' }
+      ],
+      cols: 2,
+      solve(v) {
+        const a=parseFloat(v.a), b=parseFloat(v.b);
+        if(isNaN(a)||isNaN(b)||a<=0||b<=0) return null;
+        const c=Math.sqrt(a*a+b*b);
+        const S=a*b/2;
+        return {
+          results: [
+            { label: 'Hipotenuz (c)', value: `${c.toFixed(4)} sm`, big: true },
+            { label: 'Sahə (S)', value: `${S.toFixed(4)} sm²` },
+            { label: 'Perimetr', value: `${(a+b+c).toFixed(4)} sm` }
+          ],
+          steps: [
+            { text: `<strong>c</strong> = √(a² + b²) = √(${a}² + ${b}²)` },
+            { text: `= √(${a*a} + ${b*b}) = √${a*a+b*b}` },
+            { text: `<strong>c = ${c.toFixed(4)} sm</strong>` }
+          ]
+        };
+      },
+      draw(canvas, v) {
+        const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height);
+        const W=canvas.width, H=canvas.height;
+        const a=parseFloat(v.a)||3, b=parseFloat(v.b)||4;
+        const scale=Math.min((W-80)/b,(H-80)/a);
+        const ox=40, oy=H-40;
+        ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+b*scale,oy); ctx.lineTo(ox,oy-a*scale); ctx.closePath();
+        ctx.fillStyle='#00d4aa12'; ctx.fill();
+        ctx.strokeStyle='#00d4aa'; ctx.lineWidth=2; ctx.stroke();
+        // right angle
+        const rs=12;
+        ctx.beginPath(); ctx.moveTo(ox+rs,oy); ctx.lineTo(ox+rs,oy-rs); ctx.lineTo(ox,oy-rs);
+        ctx.strokeStyle='#00d4aa55'; ctx.lineWidth=1.5; ctx.stroke();
+        ctx.fillStyle='#00d4aa'; ctx.font='bold 12px DM Mono,monospace'; ctx.textAlign='center';
+        ctx.fillText(`b = ${b}`, ox+b*scale/2, oy+18);
+        ctx.save(); ctx.translate(ox-16,(oy-oy+oy-a*scale/2)); ctx.rotate(-Math.PI/2);
+        ctx.fillText(`a = ${a}`,0,0); ctx.restore();
+        const c=Math.sqrt(a*a+b*b);
+        ctx.fillStyle='#f4c542';
+        ctx.fillText(`c = ${c.toFixed(2)}`, ox+b*scale/2+20, oy-a*scale/2-10);
+      }
+    },
+    {
+      id: 7,
+      icon: '⬭',
+      title: 'Ellipsin Sahəsi',
+      desc: 'Yarıoxları daxil et, sahəni tap',
+      difficulty: 'medium',
+      formula: `S = π × a × b`,
+      inputs: [
+        { id: 'a', label: 'Böyük yarıox (a)', unit: 'sm', placeholder: '6' },
+        { id: 'b', label: 'Kiçik yarıox (b)', unit: 'sm', placeholder: '3' }
+      ],
+      cols: 2,
+      solve(v) {
+        const a=parseFloat(v.a), b=parseFloat(v.b);
+        if(isNaN(a)||isNaN(b)||a<=0||b<=0) return null;
+        const S=Math.PI*a*b;
+        // Ramanujan approx perimeter
+        const h=((a-b)**2)/((a+b)**2);
+        const P=Math.PI*(a+b)*(1+3*h/(10+Math.sqrt(4-3*h)));
+        return {
+          results: [
+            { label: 'Sahə (S)', value: `${S.toFixed(4)} sm²`, big: true },
+            { label: 'Perimetr (təqribi)', value: `${P.toFixed(4)} sm` },
+            { label: 'Ekssentrisitet', value: `${Math.sqrt(1-(b/a)**2).toFixed(4)}` }
+          ],
+          steps: [
+            { text: `<strong>S</strong> = π × a × b = 3.14159 × ${a} × ${b}` },
+            { text: `<strong>S = ${S.toFixed(4)} sm²</strong>` },
+            { text: `Perimetr: Ramanucana düsturu ilə ≈ ${P.toFixed(4)} sm` }
+          ]
+        };
+      },
+      draw(canvas, v) {
+        const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height);
+        const W=canvas.width, H=canvas.height;
+        const a=parseFloat(v.a)||6, b=parseFloat(v.b)||3;
+        const sx=Math.min((W-60)/(2*a),(H-60)/(2*b));
+        ctx.beginPath(); ctx.ellipse(W/2,H/2,a*sx,b*sx,0,0,Math.PI*2);
+        ctx.fillStyle='#ff6b3512'; ctx.fill();
+        ctx.strokeStyle='#ff6b35'; ctx.lineWidth=2; ctx.stroke();
+        ctx.setLineDash([4,4]);
+        ctx.strokeStyle='#ff6b3555'; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(W/2,H/2); ctx.lineTo(W/2+a*sx,H/2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W/2,H/2); ctx.lineTo(W/2,H/2-b*sx); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle='#ff6b35'; ctx.font='11px DM Mono,monospace'; ctx.textAlign='left';
+        ctx.fillText(`a=${a}`, W/2+a*sx/2, H/2-10);
+        ctx.fillText(`b=${b}`, W/2+8, H/2-b*sx/2-5);
+      }
+    },
+    {
+      id: 8,
+      icon: '⬟',
+      title: 'Trapesiyanın Sahəsi',
+      desc: 'İki taban və hündürlüyü bil, sahəni tap',
+      difficulty: 'medium',
+      formula: `S = (a + b) / 2 × h`,
+      inputs: [
+        { id: 'a', label: 'Böyük taban (a)', unit: 'sm', placeholder: '8' },
+        { id: 'b', label: 'Kiçik taban (b)', unit: 'sm', placeholder: '4' },
+        { id: 'h', label: 'Hündürlük (h)', unit: 'sm', placeholder: '5' }
+      ],
+      cols: 3,
+      solve(v) {
+        const a=parseFloat(v.a), b=parseFloat(v.b), h=parseFloat(v.h);
+        if([a,b,h].some(x=>isNaN(x)||x<=0)) return null;
+        const S=(a+b)/2*h;
+        const median=(a+b)/2;
+        return {
+          results: [
+            { label: 'Sahə (S)', value: `${S.toFixed(4)} sm²`, big: true },
+            { label: 'Orta xətt', value: `${median.toFixed(4)} sm` }
+          ],
+          steps: [
+            { text: `<strong>S</strong> = (a + b) / 2 × h = (${a} + ${b}) / 2 × ${h}` },
+            { text: `= ${(a+b)/2} × ${h}` },
+            { text: `<strong>S = ${S.toFixed(4)} sm²</strong>` }
+          ]
+        };
+      },
+      draw(canvas, v) {
+        const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height);
+        const W=canvas.width, H=canvas.height;
+        const a=parseFloat(v.a)||8, b=parseFloat(v.b)||4, h=parseFloat(v.h)||5;
+        const maxW=Math.max(a,b);
+        const scale=Math.min((W-60)/maxW,(H-80)/h);
+        const oy=H*0.7, bw=b*scale, aw=a*scale;
+        const ax=(W-aw)/2, bx=(W-bw)/2;
+        ctx.beginPath();
+        ctx.moveTo(ax,oy); ctx.lineTo(ax+aw,oy); ctx.lineTo(bx+bw,oy-h*scale); ctx.lineTo(bx,oy-h*scale);
+        ctx.closePath();
+        ctx.fillStyle='#a78bfa15'; ctx.fill(); ctx.strokeStyle='#a78bfa'; ctx.lineWidth=2; ctx.stroke();
+        // height line
+        ctx.setLineDash([4,4]); ctx.strokeStyle='#a78bfa66'; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(W/2,oy); ctx.lineTo(W/2,oy-h*scale); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle='#a78bfa'; ctx.font='11px DM Mono,monospace'; ctx.textAlign='center';
+        ctx.fillText(`a=${a}`, W/2, oy+16);
+        ctx.fillText(`b=${b}`, W/2, oy-h*scale-8);
+        ctx.fillText(`h=${h}`, W/2+15, oy-h*scale/2);
+      }
+    },
+    {
+      id: 9,
+      icon: '⬡',
+      title: 'Düzgün n-bucaqlının Sahəsi',
+      desc: 'Tərəf sayı və uzunluğunu daxil et',
+      difficulty: 'hard',
+      formula: `S = (n × a² × cot(π/n)) / 4`,
+      inputs: [
+        { id: 'n', label: 'Tərəf sayı (n)', unit: '', placeholder: '5' },
+        { id: 'a', label: 'Tərəf uzunluğu (a)', unit: 'sm', placeholder: '4' }
+      ],
+      cols: 2,
+      solve(v) {
+        const n=parseInt(v.n), a=parseFloat(v.a);
+        if(isNaN(n)||isNaN(a)||n<3||a<=0) return {error:'n ≥ 3 olmalıdır!'};
+        const S=(n*a*a)/(4*Math.tan(Math.PI/n));
+        const P=n*a;
+        const R=(a/(2*Math.sin(Math.PI/n)));
+        const r=(a/(2*Math.tan(Math.PI/n)));
+        return {
+          results: [
+            { label: 'Sahə (S)', value: `${S.toFixed(4)} sm²`, big: true },
+            { label: 'Perimetr', value: `${P.toFixed(4)} sm` },
+            { label: 'Çevrəçəkilmiş dairə (R)', value: `${R.toFixed(4)} sm` },
+            { label: 'Yazılmış dairə (r)', value: `${r.toFixed(4)} sm` }
+          ],
+          steps: [
+            { text: `<strong>n = ${n}</strong> tərəfli düzgün çoxbucaqlı` },
+            { text: `<strong>S</strong> = (n × a²) / (4 × tan(π/n))` },
+            { text: `= (${n} × ${a}²) / (4 × tan(${(180/n).toFixed(1)}°))` },
+            { text: `<strong>S = ${S.toFixed(4)} sm²</strong>` }
+          ]
+        };
+      },
+      draw(canvas, v) {
+        const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height);
+        const W=canvas.width, H=canvas.height;
+        const n=parseInt(v.n)||5;
+        const a=parseFloat(v.a)||4;
+        const R=(a/(2*Math.sin(Math.PI/n)));
+        const scale=Math.min(W,H)/2/R*0.75;
+        ctx.beginPath();
+        for(let i=0;i<n;i++){
+          const angle=2*Math.PI/n*i-Math.PI/2;
+          const x=W/2+R*scale*Math.cos(angle), y=H/2+R*scale*Math.sin(angle);
+          i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+        }
+        ctx.closePath();
+        ctx.fillStyle='#ff6b3512'; ctx.fill();
+        ctx.strokeStyle='#ff6b35'; ctx.lineWidth=2; ctx.stroke();
+        ctx.fillStyle='#ff6b35'; ctx.font='bold 13px DM Mono,monospace'; ctx.textAlign='center';
+        ctx.fillText(`${n}-bucaqlı`, W/2, H-12);
+      }
+    },
+    {
+      id: 10,
+      icon: '⊕',
+      title: 'Dairə Sektoru',
+      desc: 'Radius və mərkəzi bucağı bil, sektoru tap',
+      difficulty: 'hard',
+      formula: `S = (α/360) × π × r²\nL = (α/360) × 2πr`,
+      inputs: [
+        { id: 'r', label: 'Radius (r)', unit: 'sm', placeholder: '5' },
+        { id: 'alpha', label: 'Bucaq (α)', unit: '°', placeholder: '90' }
+      ],
+      cols: 2,
+      solve(v) {
+        const r=parseFloat(v.r), alpha=parseFloat(v.alpha);
+        if(isNaN(r)||isNaN(alpha)||r<=0||alpha<=0||alpha>360) return {error:'0 < α ≤ 360 olmalıdır!'};
+        const S=(alpha/360)*Math.PI*r*r;
+        const arc=(alpha/360)*2*Math.PI*r;
+        const chord=2*r*Math.sin(alpha*Math.PI/360);
+        return {
+          results: [
+            { label: 'Sektor sahəsi (S)', value: `${S.toFixed(4)} sm²`, big: true },
+            { label: 'Yay uzunluğu', value: `${arc.toFixed(4)} sm` },
+            { label: 'Vətr uzunluğu', value: `${chord.toFixed(4)} sm` }
+          ],
+          steps: [
+            { text: `<strong>S</strong> = (α/360) × π × r² = (${alpha}/360) × π × ${r}²` },
+            { text: `<strong>S = ${S.toFixed(4)} sm²</strong>` },
+            { text: `Yay = (α/360) × 2π × r = ${arc.toFixed(4)} sm` }
+          ]
+        };
+      },
+      draw(canvas, v) {
+        const ctx=canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height);
+        const W=canvas.width, H=canvas.height;
+        const r=parseFloat(v.r)||5, alpha=parseFloat(v.alpha)||90;
+        const maxR=Math.min(W,H)/2-30;
+        const sc=maxR/r;
+        const startA=-Math.PI/2, endA=startA+(alpha*Math.PI/180);
+        // full circle faint
+        ctx.beginPath(); ctx.arc(W/2,H/2,r*sc,0,Math.PI*2);
+        ctx.strokeStyle='#00d4aa22'; ctx.lineWidth=1; ctx.stroke();
+        // sector
+        ctx.beginPath(); ctx.moveTo(W/2,H/2); ctx.arc(W/2,H/2,r*sc,startA,endA); ctx.closePath();
+        ctx.fillStyle='#00d4aa22'; ctx.fill();
+        ctx.strokeStyle='#00d4aa'; ctx.lineWidth=2; ctx.stroke();
+        ctx.fillStyle='#00d4aa'; ctx.font='11px DM Mono,monospace'; ctx.textAlign='center';
+        const midA=(startA+endA)/2;
+        ctx.fillText(`α=${alpha}°`, W/2+r*sc/2*Math.cos(midA)+5, H/2+r*sc/2*Math.sin(midA)+5);
+      }
+    }
+  ];
+
+  // ═══════════════════════════════════════════════
+  //  STATE
+  // ═══════════════════════════════════════════════
+  let currentProblem = 0;
+  const solvedSet = new Set();
+
+  // ═══════════════════════════════════════════════
+  //  BUILD TABS
+  // ═══════════════════════════════════════════════
+  function buildTabs() {
+    const container = document.getElementById('tabContainer');
+    container.innerHTML = PROBLEMS.map((p,i) => `
+      <button class="tab-btn ${i===currentProblem?'active':''}" onclick="switchProblem(${i})">
+        <span>${p.icon} ${i+1}. ${p.title.split(' ')[0]}</span>
+      </button>
+    `).join('');
+  }
+
+  // ═══════════════════════════════════════════════
+  //  BUILD CARD
+  // ═══════════════════════════════════════════════
+  function buildCard(idx) {
+    const p = PROBLEMS[idx];
+    const diffMap = { easy: ['diff-easy','Asan'], medium: ['diff-medium','Orta'], hard: ['diff-hard','Çətin'] };
+    const [diffClass, diffLabel] = diffMap[p.difficulty];
+    const colsClass = p.inputs.length === 3 ? 'cols-3' : p.inputs.length === 1 ? '' : 'cols-2';
+
+    document.getElementById('solverCard').innerHTML = `
+      <div class="card-header-custom">
+        <div class="problem-icon">${p.icon}<span class="problem-num">${p.id}</span></div>
+        <div class="card-title-group">
+          <h2>${p.title}</h2>
+          <p>${p.desc}</p>
+        </div>
+        <span class="difficulty-badge ${diffClass}">${diffLabel}</span>
+      </div>
+      <div class="card-body-custom">
+        <div class="formula-box">
+          <strong>📐 Düstur</strong>
+          ${p.formula.split('\n').map(l=>`<div>${l}</div>`).join('')}
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="geoCanvas" width="340" height="200"></canvas>
+        </div>
+        <div class="inputs-grid ${colsClass}" id="inputsGrid">
+          ${p.inputs.map(inp => `
+            <div class="field-group">
+              <label>${inp.label} ${inp.unit?`<span>(${inp.unit})</span>`:''}</label>
+              <input type="number" id="inp_${inp.id}" placeholder="${inp.placeholder}" 
+                     oninput="onInputChange()" step="any" min="0"/>
+            </div>
+          `).join('')}
+        </div>
+        <button class="solve-btn" onclick="solveProblem()">⚡ Həll Et</button>
+        <div class="error-box" id="errorBox"></div>
+        <div class="result-box" id="resultBox"></div>
+      </div>
+    `;
+
+    drawPreview(idx);
+  }
+
+  // ═══════════════════════════════════════════════
+  //  DRAW PREVIEW
+  // ═══════════════════════════════════════════════
+  function drawPreview(idx) {
+    const p = PROBLEMS[idx];
+    const canvas = document.getElementById('geoCanvas');
+    if (!canvas) return;
+    const values = getValues(idx);
+    p.draw(canvas, values);
+  }
+
+  function getValues(idx) {
+    const p = PROBLEMS[idx];
+    const vals = {};
+    p.inputs.forEach(inp => {
+      const el = document.getElementById(`inp_${inp.id}`);
+      vals[inp.id] = el ? el.value : '';
+    });
+    return vals;
+  }
+
+  function onInputChange() {
+    drawPreview(currentProblem);
+  }
+
+  // ═══════════════════════════════════════════════
+  //  SOLVE
+  // ═══════════════════════════════════════════════
+  function solveProblem() {
+    const p = PROBLEMS[currentProblem];
+    const values = getValues(currentProblem);
+    const resultBox = document.getElementById('resultBox');
+    const errorBox = document.getElementById('errorBox');
+
+    resultBox.classList.remove('show');
+    errorBox.classList.remove('show');
+
+    const result = p.solve(values);
+
+    if (!result) {
+      errorBox.innerHTML = '⚠ Zəhmət olmasa bütün sahələri düzgün doldurun (sıfırdan böyük rəqəmlər).';
+      errorBox.classList.add('show');
+      return;
+    }
+
+    if (result.error) {
+      errorBox.innerHTML = `⚠ ${result.error}`;
+      errorBox.classList.add('show');
+      return;
+    }
+
+    // Build result HTML
+    const rows = result.results.map(r =>
+      `<div class="result-row">
+        <span class="result-label">${r.label}</span>
+        <span class="result-value ${r.big?'big':''}">${r.value}</span>
+      </div>`
+    ).join('');
+
+    const steps = result.steps ? `
+      <div class="steps-section">
+        <div class="steps-title">Həll addımları</div>
+        ${result.steps.map((s,i)=>`
+          <div class="step-item">
+            <div class="step-num">${i+1}</div>
+            <div class="step-text">${s.text}</div>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    resultBox.innerHTML = `
+      <div class="result-header">✓ Nəticə</div>
+      <div class="result-body">${rows}${steps}</div>
+    `;
+    resultBox.classList.add('show');
+
+    solvedSet.add(currentProblem);
+    updateProgress();
+    drawPreview(currentProblem);
+  }
+
+  // ═══════════════════════════════════════════════
+  //  SWITCH PROBLEM
+  // ═══════════════════════════════════════════════
+  function switchProblem(idx) {
+    currentProblem = idx;
+    buildTabs();
+    buildCard(idx);
+  }
+
+  // ═══════════════════════════════════════════════
+  //  PROGRESS
+  // ═══════════════════════════════════════════════
+  function updateProgress() {
+    const n = solvedSet.size;
+    document.getElementById('progressText').textContent = `${n} / 10 həll edilib`;
+    document.getElementById('progressFill').style.width = `${n*10}%`;
+
+    // update tab buttons solved state
+    document.querySelectorAll('.tab-btn').forEach((btn,i)=>{
+      if(solvedSet.has(i) && !btn.querySelector('.solved-dot')){
+        btn.querySelector('span').textContent = '✓ ' + PROBLEMS[i].icon + ' ' + (i+1) + '. ' + PROBLEMS[i].title.split(' ')[0];
+      }
+    });
+  }
+
+  // ═══════════════════════════════════════════════
+  //  INIT
+  // ═══════════════════════════════════════════════
+  buildTabs();
+  buildCard(0);
+  </script>
+</body>
+</html>
